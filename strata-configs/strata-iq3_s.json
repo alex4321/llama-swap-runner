@@ -1,5 +1,5 @@
 {
- "exe": "/home/alex4321/Software/llama/Strata/engine/strata",
+ "exe": "/home/alex4321/Software/llama/Strata/terminal/engine/strata",
  "args": [
   "--pack",
   "/mnt/ssd/llamacpp/Strata/packs/iq3_s",
@@ -8,7 +8,7 @@
   "--ple-gguf",
   "/mnt/ssd/llamacpp/Strata/models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00002-of-00002.gguf",
   "--expert-profile",
-  "/home/alex4321/Software/llama/Strata/data/expert-profile.bin",
+  "/home/alex4321/Software/llama/Strata/terminal/data/expert-profile.bin",
   "--expert-cache",
   "auto",
   "--prefill",
@@ -31,7 +31,7 @@
  "cwd": "/home/alex4321/Software/llama/Strata",
  "tokenizer": "/mnt/ssd/llamacpp/Strata/packs/iq3_s/tokenizer",
  "model_name": "qwen3.8-flash-next-iq3_s",
- "log": "/home/alex4321/Software/llama/Strata/strata-iq3_s.log",
+ "log": "/home/alex4321/Software/llama/Strata/terminal/strata-iq3_s.log",
  "lib_dirs": [
   "/usr/local/cuda/bin",
   "/usr/local/cuda/lib64"
@@ -48,13 +48,14 @@
   "STRATA_PREFILL_LAYER_MAJOR": "1",
   "STRATA_PREFILL_LM_TOKENS": "32768",
   "STRATA_RAM_ADAPT": "1",
-  "STRATA_UNBUFFERED_LOAD": "1"
+  "STRATA_UNBUFFERED_LOAD": "1",
+  "STRATA_PF_FUSED": "0"
  },
  "port": 8080,
  "gpu": 0,
  "gpus_asked": true,
  "vision": {
-  "exe": "/home/alex4321/Software/llama/Strata/engine/strata-vision",
+  "exe": "/home/alex4321/Software/llama/Strata/terminal/engine/strata-vision",
   "mmproj": "/mnt/ssd/llamacpp/Strata/models/mmproj-Qwen3.8-Flash-Next-BF16.gguf",
   "model": "/mnt/ssd/llamacpp/Strata/models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
   "gpu": false,
@@ -68,7 +69,7 @@
   "--ple-gguf",
   "/mnt/ssd/llamacpp/Strata/models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00002-of-00002.gguf",
   "--expert-profile",
-  "/home/alex4321/Software/llama/Strata/data/expert-profile.bin",
+  "/home/alex4321/Software/llama/Strata/terminal/data/expert-profile.bin",
   "--expert-cache",
   "auto",
   "--prefill",
