@@ -1,9 +1,9 @@
 # Strata run configs
 
-Copies of Strata's per-model run configs (`Strata/strata-<model>.json`).
+Copies of Strata's per-model run configs (`Strata/terminal/strata-<model>.json`).
 Strata's own `.gitignore` excludes them, so they are versioned here. Strata
 reads its own file, not these: after changing one, copy it over
-(`cp strata-configs/strata-iq3_s.json Strata/`), or the other way after Strata
+(`cp strata-configs/strata-iq3_s.json Strata/terminal/`), or the other way after Strata
 setup or the app rewrites theirs.
 
 ## Qwen3.8-Flash-Next IQ3_S (`strata-iq3_s.json`)
@@ -19,7 +19,7 @@ the desktop, so part of the experts is read from the SSD on demand.
 ```bash
 cd Strata
 ./setup.sh --setup --no-start --model IQ3_S --low-ram resident --context 131072 --kv int8 --yes
-cp ../strata-configs/strata-iq3_s.json .
+cp ../strata-configs/strata-iq3_s.json terminal/
 ```
 
 Setup downloads shard 1 (54.8 GB; shard 2, the 28.8 GB lookup table, is the same
@@ -31,10 +31,10 @@ The llama-swap entry (`/mnt/ssd/llamacpp/config.yml`, outside this repository):
 ```yaml
   strata-qwen-3.8-flash-next-iq3_s:
     cmd: >-
-      /home/alex4321/Software/llama/Strata/.venv/bin/python
-      /home/alex4321/Software/llama/Strata/serve/server.py
+      /home/alex4321/Software/llama/Strata/terminal/.venv/bin/python
+      /home/alex4321/Software/llama/Strata/terminal/serve/server.py
       --engine strata
-      --config /home/alex4321/Software/llama/Strata/strata-iq3_s.json
+      --config /home/alex4321/Software/llama/Strata/terminal/strata-iq3_s.json
       --host 127.0.0.1
       --port ${PORT}
 ```
@@ -100,3 +100,78 @@ free RAM, nor beyond 32K prompts.
 
 Load costs ~40-60 s (page-locking the RAM copy), again after every 5 idle
 minutes when llama-swap unloads it.
+
+## Qwen4-35B-A3B UD-Q6_K_XL (`strata-qwen4-35b-a3b-ud-q6_k_xl.json`)
+
+Qwen4-35B-A3B (256 experts per layer, 10,240 in all, about 3B parameters used
+per token) as Unsloth's UD-Q6_K_XL GGUF: near-lossless (97.83% same top token
+as the full model, KL 0.0122, against 97.97% / 0.0120 for UD-Q8_K_XL, which
+needs ~10 GiB more RAM). It runs on Strata's separate `strata-q4-lite` engine,
+which setup installs under `~/.local/share/strata/components`; the engine the
+Flash-Next configs use is not touched. It is the LocalJev fallback model
+(`server.sh`).
+
+### Install
+
+```bash
+cd Strata
+./setup.sh --setup --family qwen4-35b-a3b --model UD-Q6_K_XL \
+  --data-dir /mnt/ssd/llamacpp/Strata --context 131072 --vision cpu --mtp on \
+  --yes --no-start
+cp ../strata-configs/strata-qwen4-35b-a3b-ud-q6_k_xl.json terminal/
+```
+
+Setup downloads shard 1 (30.5 GB, the model), shard 2 (21.8 GB, the Q8_0
+n-gram/"engram" table) and the picture reader, and writes a 40-layer model
+view and an expert pack (~32 GB) beside them.
+
+The only change to what setup writes is `--ple-io direct`: the engine's
+default (`auto`) locks the whole 20 GiB n-gram table in RAM when it fits,
+competing with the experts. Read directly from the SSD it costs nothing
+measurable (startup probe: 79K rows/s, "fine").
+
+The llama-swap entry:
+
+```yaml
+  strata-qwen4-35b-a3b-ud-q6_k_xl:
+    cmd: >-
+      /home/alex4321/Software/llama/Strata/terminal/.venv/bin/python
+      /home/alex4321/Software/llama/Strata/terminal/serve/server.py
+      --engine strata
+      --config /home/alex4321/Software/llama/Strata/terminal/strata-qwen4-35b-a3b-ud-q6_k_xl.json
+      --host 127.0.0.1
+      --port ${PORT}
+```
+
+### Where it goes
+
+- GPU: attention, the shared experts and 6,552 of the 10,240 experts (the
+  card is full: ~600 MiB left).
+- RAM: the other experts, 10.46 GiB page-locked. 95.5% of expert lookups hit
+  the GPU; no expert is read from the SSD while answering.
+- SSD: the n-gram table, read per token (`--ple-io direct`).
+
+Loading takes about a minute.
+
+### Measured
+
+`longbench.py`, 512 generated tokens, two runs per size, thinking off, desktop
+running:
+
+| Prompt | Prefill tok/s | First token | Generation tok/s | Drafts accepted |
+|---:|---:|---:|---:|---:|
+| 2K | 2,157 | 0.95 s | 169 | 83% |
+| 8K | 3,697 | 2.1 s | 206 | 80% |
+| 16K | 3,947 | 3.9 s | 206 | 80% |
+| 32K | 4,034 | 7.6 s | 216 | 87% |
+| 64K | 4,007 | 15.5 s | 192 | 87% |
+
+`strata bench run --suite standard-v1` (thinking at the config's high effort;
+the speed cases all reach the 512-token cap): short 142 tok/s decode, 4K
+prompt 3,458 / 160 tok/s, 16K prompt 4,692 / 178 tok/s (prompt / decode,
+medians of 3). Sanity 11 of 12: the one miss (I2) is a correct answer wrapped
+in a ```` ```json ```` fence where bare JSON was required. Short chat with
+thinking off: 80-118 tok/s.
+
+Thinking is on at high effort by default; a request that does not want it sends
+`"chat_template_kwargs": {"enable_thinking": false}` (LocalJev does).

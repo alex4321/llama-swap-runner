@@ -77,7 +77,7 @@ newer than the checkout.
 Pass a llama-swap config file to `server.sh`:
 
 ```bash
-bash server.sh /path/to/config.yml --fallback-model qwen-3.8-27b
+bash server.sh /path/to/config.yml --fallback-model strata-qwen4-35b-a3b-ud-q6_k_xl
 ```
 
 The wrapper scripts are not marked executable, so invoke them through `bash`.

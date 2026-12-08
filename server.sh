@@ -2,7 +2,7 @@
 set -euo pipefail
 LLAMASWAP_LISTEN="localhost:8080"
 # Default fallback; a --fallback-model passed to this script overrides it (last value wins).
-DEFAULT_FALLBACK_MODEL="qwen-3.8-27b"
+DEFAULT_FALLBACK_MODEL="strata-qwen4-35b-a3b-ud-q6_k_xl"
 SELF_DIR=$(dirname "$(realpath "$0")")
 if [ "$#" -lt 1 ]; then
     echo "Usage: bash server.sh CONFIG [--fallback-model MODEL] [wrapper options]" >&2

@@ -17,7 +17,7 @@ The launcher stays in the foreground and binds only to `127.0.0.1:8082`.
 To launch both services in the background using the repository startup script:
 
 ```bash
-bash server.sh /path/to/config.yml --fallback-model qwen-3.8-27b
+bash server.sh /path/to/config.yml --fallback-model strata-qwen4-35b-a3b-ud-q6_k_xl
 ```
 
 Wrapper options are forwarded after the config path. Configuration is checked
