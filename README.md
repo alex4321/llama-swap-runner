@@ -64,11 +64,13 @@ cd llama.cpp && cmake --fresh -B build -DGGML_CUDA=ON \
   -DCMAKE_CUDA_FLAGS=-Xcompiler=--sysroot=$HOME/miniconda3/envs/cuda-build/x86_64-conda-linux-gnu/sysroot
 cmake --build build --config Release -j$(nproc)
 
-cd ../Strata && rm -rf build/CMakeCache.txt build/CMakeFiles && ./update.sh
+cd ../Strata && rm -rf terminal/build/CMakeCache.txt terminal/build/CMakeFiles && ./setup.sh --update
 ```
 
-Strata's `update.sh` exits 0 even when the engine fails to compile; check
-that its last line reports the new engine version (`engine/BUILD.json`).
+Check that the engine was really rebuilt: `version` in
+`Strata/terminal/engine/BUILD.json` should match `project(strata VERSION ...)`
+in `Strata/engine/CMakeLists.txt`, and the `strata` binary next to it should be
+newer than the checkout.
 
 ## Run
 
@@ -223,4 +225,5 @@ git submodule update --remote --merge llama-swap
 To pin release tags instead of branch heads, check out the tag inside the
 submodule (`git -C llama.cpp fetch --tags && git -C llama.cpp checkout bNNNNN`,
 `git -C llama-swap checkout vNNN`). Update Strata with its own
-`Strata/update.sh`, which also rebuilds the engine and refreshes `.venv`.
+`Strata/setup.sh --update`, which also rebuilds the engine and refreshes its
+venv (both live under `Strata/terminal/` since Strata 0.2.16).
