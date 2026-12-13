@@ -19,6 +19,9 @@ running benchmarks from the same model config.
 - `strata-configs/`: versioned copies of Strata's run configs; see
   [strata-configs/README.md](strata-configs/README.md) for the IQ3_S setup,
   its memory tiers, settings and measurements.
+- `browser-runner/`: on-demand Chrome DevTools Protocol proxy; launches a
+  headed Chrome on first CDP connection. See
+  [browser-runner/README.md](browser-runner/README.md).
 
 ## Build
 
@@ -152,6 +155,25 @@ Point OpenChamber at `http://127.0.0.1:8082/v1/systemone`, model `jev-latest`.
 The wrapper reuses a ready supported model and loads the supplied fallback only
 when llama-swap is idle. See [jev/README.md](jev/README.md) for routing rules,
 credentials, deadlines, tests, and safety limitations.
+
+## Browser Runner
+
+`browser-runner/` is an on-demand Chrome DevTools Protocol (CDP) proxy. It owns
+`localhost:9222` and launches a headed Chrome with a dedicated profile on the
+first CDP connection, tearing the browser down when idle and relaunching on
+demand, so nothing depends on Chrome already being up. Run it with `make run`
+from `browser-runner/`; see
+[browser-runner/README.md](browser-runner/README.md) for setup, configuration
+and tests.
+
+To make Hermes drive it for all browser tools - persistently, across sessions -
+point the config at the proxy, then start a fresh session so the change applies:
+
+```bash
+hermes config set browser.cdp_url http://127.0.0.1:9222
+```
+
+The daemon autostarts at login via `~/.config/autostart/browser-runner.desktop`.
 
 ## Benchmark
 
