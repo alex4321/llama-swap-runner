@@ -1,0 +1,26 @@
+[Unit]
+Description=browser-runner: on-demand Chrome DevTools Protocol proxy
+Documentation=file://@WORKDIR@/README.md
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=@WORKDIR@
+# Console script from the project venv. Change behaviour via flags here, or via
+# a TOML config / BROWSER_RUNNER_* environment variables (see README).
+#
+# The browser is HEADED by default (so you can intervene manually). A headed
+# browser needs the desktop's display environment, which systemd does not set:
+#   Environment=WAYLAND_DISPLAY=wayland-0
+#   Environment=XDG_RUNTIME_DIR=/run/user/1000
+#   Environment=DISPLAY=:0
+#   Environment=XAUTHORITY=/run/user/1000/.mutter-Xwaylandauth.XXXXXX
+# On Wayland a detached service often cannot reach the compositor, so for a
+# headed browser, launching from your desktop session (or XDG autostart) is
+# more reliable. For unattended runs, add --headless to ExecStart instead.
+ExecStart=@WORKDIR@/.venv/bin/browser-runner run
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target
